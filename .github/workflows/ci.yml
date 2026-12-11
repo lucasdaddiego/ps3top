@@ -27,6 +27,10 @@ jobs:
           if [ -n "$files" ]; then echo "$files"; echo "gofmt: files need formatting"; exit 1; fi
       - name: go vet
         run: go vet ./...
+      - name: modernize
+        # go fix -diff prints a patch and exits non-zero when the tree isn't at the
+        # toolchain modernizer's fixpoint; run `go fix ./...` locally to clear it.
+        run: go fix -diff ./...
       # An older staticcheck could not read a new Go version's export data: its "internal error
       # in importing" is the tool failing, not a finding, and it must not stop
       # the race tests and govulncheck. A real finding still fails the job.

@@ -158,7 +158,7 @@ func deleteImage(id int) string {
 func placementRow(id, row, cols int) string {
 	var sb strings.Builder
 	fmt.Fprintf(&sb, "\x1b[38;5;%dm", id)
-	for c := 0; c < cols; c++ {
+	for c := range cols {
 		sb.WriteRune(placeholder)
 		sb.WriteRune(diacritics[row])
 		sb.WriteRune(diacritics[c])

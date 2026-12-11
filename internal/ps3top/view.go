@@ -598,7 +598,7 @@ func (m *model) artPanel() string {
 		top := (artRows - ref.rows) / 2
 		blank := strings.Repeat(" ", artCols)
 		rows := make([]string, 0, artRows)
-		for r := 0; r < top; r++ {
+		for range top {
 			rows = append(rows, blank)
 		}
 		for r := range ref.rows {

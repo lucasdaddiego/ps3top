@@ -66,7 +66,7 @@ func TestUsageNamesTheTUIKeys(t *testing.T) {
 	for _, s := range helpSections {
 		for _, k := range s.keys {
 			found := false
-			for _, line := range strings.Split(out, "\n") {
+			for line := range strings.SplitSeq(out, "\n") {
 				if strings.HasPrefix(strings.TrimSpace(line), k.keys) && strings.Contains(line, k.what) {
 					found = true
 				}

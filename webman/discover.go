@@ -182,9 +182,7 @@ func sweep(subnets []Subnet) string {
 			if ip == sn.Self.String() {
 				continue
 			}
-			wg.Add(1)
-			go func() {
-				defer wg.Done()
+			wg.Go(func() {
 				select {
 				case sem <- struct{}{}:
 					defer func() { <-sem }()
@@ -205,7 +203,7 @@ func sweep(subnets []Subnet) string {
 					default:
 					}
 				}
-			}()
+			})
 		}
 	}
 	go func() { wg.Wait(); close(found) }()

@@ -148,7 +148,7 @@ func (c *Client) Host() string { return strings.TrimPrefix(c.base, "http://") }
 // leading http:// is tolerated because it's the obvious thing to paste.
 func NormalizeHost(h string) (string, error) {
 	h = strings.TrimSpace(h)
-	if s := strings.TrimPrefix(h, "http://"); s != h {
+	if s, ok := strings.CutPrefix(h, "http://"); ok {
 		h = s
 	} else if strings.Contains(h, "://") {
 		return "", fmt.Errorf("only http is supported: %q", h)

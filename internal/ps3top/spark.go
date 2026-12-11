@@ -5,7 +5,10 @@ package ps3top
 // instantaneous numbers into a shape you can read: settled, climbing, or the
 // fan finally ramping.
 
-import "strings"
+import (
+	"slices"
+	"strings"
+)
 
 const (
 	histLen = 240 // ~1h at the default 15s cadence
@@ -92,7 +95,7 @@ func spark(vals []int, w, minSpan int) string {
 
 	cols := min(w, len(vals))
 	var sb strings.Builder
-	for c := 0; c < cols; c++ {
+	for c := range cols {
 		start, end := c*len(vals)/cols, (c+1)*len(vals)/cols
 		sum, n := 0, 0
 		for _, v := range vals[start:end] {
@@ -133,9 +136,9 @@ func trend(vals []int) int {
 }
 
 func lastValid(vals []int) (int, bool) {
-	for i := len(vals) - 1; i >= 0; i-- {
-		if vals[i] != unknown {
-			return vals[i], true
+	for _, val := range slices.Backward(vals) {
+		if val != unknown {
+			return val, true
 		}
 	}
 	return 0, false

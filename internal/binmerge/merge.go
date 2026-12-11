@@ -25,10 +25,7 @@ func copyN(ctx context.Context, dst io.Writer, src io.Reader, n int64, what stri
 		if err := ctx.Err(); err != nil {
 			return err
 		}
-		chunk := int64(copyChunkSize)
-		if n < chunk {
-			chunk = n
-		}
+		chunk := min(n, int64(copyChunkSize))
 		read, err := io.CopyBuffer(dst, io.LimitReader(src, chunk), buf)
 		if err != nil {
 			return err

@@ -26,7 +26,7 @@ func liveModel(t *testing.T, width int) *model {
 		Firmware: "4.93 CEX PS3HEN 3.5.0", WMVersion: "1.47.48q",
 		LifeDays: 100, Boots: 1234, HardOffs: 34,
 	}
-	for i := 0; i < 60; i++ { // enough history for sparklines and a trend
+	for i := range 60 { // enough history for sparklines and a trend
 		m.pushSamples(Status{CPUTemp: 55 + i/6, RSXTemp: 60, FanPct: 26}, 1)
 	}
 	m.games = []Game{
@@ -97,7 +97,7 @@ func TestHeaderWaitsBeforeTheFirstPoll(t *testing.T) {
 // headerLines drops the blank breathing row between the box and the tab strip.
 func headerLines(m *model) []string {
 	var out []string
-	for _, l := range strings.Split(m.header(), "\n") {
+	for l := range strings.SplitSeq(m.header(), "\n") {
 		if l != "" {
 			out = append(out, l)
 		}
@@ -363,7 +363,7 @@ func TestMarkupWarningFiresOnGettingWorse(t *testing.T) {
 			func() { st.FanPct = unknown }, func() { st.MemFreeKB = unknown },
 			func() { st.HDDFreeGB = unknown }, func() { st.Firmware = "" },
 		}
-		for i := 0; i < n; i++ {
+		for i := range n {
 			fields[i]()
 		}
 		if got := st.Missing(); got != n {
@@ -644,7 +644,7 @@ func TestSizeSortRowFitsTheListWidth(t *testing.T) {
 				t.Errorf("width %d: row %d is %d cols, the list is %d", w, i, got, m.listWidth())
 			}
 		}
-		for _, line := range strings.Split(m.frame(), "\n") {
+		for line := range strings.SplitSeq(m.frame(), "\n") {
 			if strings.Contains(line, "Sample Quest") && !strings.Contains(line, "mounted") {
 				t.Errorf("width %d: the mounted mark was clipped off the row:\n%s", w, line)
 			}

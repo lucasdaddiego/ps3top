@@ -53,7 +53,7 @@ func bigText(s string, st lipgloss.Style) []string {
 		if !ok {
 			continue
 		}
-		for i := 0; i < digitH; i++ {
+		for i := range digitH {
 			if !first {
 				rows[i] += strings.Repeat(" ", glyphGap*pixelW)
 			}
@@ -146,7 +146,7 @@ func plotRows(rows, cols int, marks []int, lines ...plotLine) []string {
 		} else if mv >= 70 {
 			st = warnSt
 		}
-		for c := 0; c < pw; c++ {
+		for c := range pw {
 			if c%2 == 0 {
 				grid[r][c] = cell{'·', st.Faint(true)}
 			}
@@ -168,7 +168,7 @@ func plotRows(rows, cols int, marks []int, lines ...plotLine) []string {
 	labelAt[rows-1] = fmt.Sprintf("%d", lo)
 
 	out := make([]string, rows)
-	for r := 0; r < rows; r++ {
+	for r := range rows {
 		lab := labelAt[r]
 		axis := "┤"
 		if r == rows-1 {
@@ -242,7 +242,7 @@ func resample(vals []int, n int) []int {
 		copy(out[n-len(vals):], vals)
 		return out
 	}
-	for c := 0; c < n; c++ {
+	for c := range n {
 		sum, cnt := 0, 0
 		for _, v := range vals[c*len(vals)/n : (c+1)*len(vals)/n] {
 			if v != unknown {

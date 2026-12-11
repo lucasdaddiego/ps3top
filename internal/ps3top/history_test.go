@@ -151,7 +151,7 @@ func TestHistoryRoundTripAndJunkTolerance(t *testing.T) {
 	h := mustLoad(t, dir)
 	now := time.Now()
 
-	for i := 0; i < 3; i++ {
+	for i := range 3 {
 		err := h.add(sessionRec{ID: "MOCK1", Title: "Mock", End: now.Add(time.Duration(i) * time.Hour),
 			Secs: 600, PeakCPU: 60 + i})
 		if err != nil {

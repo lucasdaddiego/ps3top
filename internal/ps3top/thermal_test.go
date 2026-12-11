@@ -100,7 +100,7 @@ func TestPlotGridlineLabelsAreStable(t *testing.T) {
 		vals[i] = 60 + i/6
 	}
 	first := strings.Join(plotRows(4, 60, []int{70, 71, 72, 78, 80}, plotLine{vals, cpuSt}), "\n")
-	for i := 0; i < 200; i++ {
+	for i := range 200 {
 		if got := strings.Join(plotRows(4, 60, []int{70, 71, 72, 78, 80}, plotLine{vals, cpuSt}), "\n"); got != first {
 			t.Fatalf("plot output changed between identical calls (run %d)", i)
 		}
@@ -139,7 +139,7 @@ func TestResample(t *testing.T) {
 	if len(got) != 10 {
 		t.Fatalf("len = %d, want 10", len(got))
 	}
-	for i := 0; i < 7; i++ {
+	for i := range 7 {
 		if got[i] != unknown {
 			t.Errorf("col %d = %d, want a gap", i, got[i])
 		}
@@ -498,7 +498,7 @@ func TestFanPressesSerializeAndDrain(t *testing.T) {
 	m := liveModel(t, 120)
 	m.handleKey(key("t"))
 
-	for i := 0; i < 5; i++ {
+	for range 5 {
 		m.handleKey(key("up"))
 	}
 	if !m.fanBusy {
@@ -529,7 +529,7 @@ func TestFanPressesSerializeAndDrain(t *testing.T) {
 
 	// a leaned-on key must not build a backlog the console works through for
 	// a minute after you let go
-	for i := 0; i < 200; i++ {
+	for range 200 {
 		m.handleKey(key("up"))
 	}
 	if len(m.fanQueue) > fanQueueMax {

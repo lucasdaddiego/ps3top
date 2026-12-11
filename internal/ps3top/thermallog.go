@@ -147,7 +147,7 @@ func weeklyStats(recs []thermalRec) []weekStat {
 		w := weekOf(r.T)
 		a := byWeek[w]
 		if a == nil {
-			a = &acc{weekStat: weekStat{Start: w}}
+			a = &acc{Start: w}
 			byWeek[w] = a
 		}
 		a.Minutes++

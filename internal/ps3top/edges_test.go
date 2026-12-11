@@ -341,7 +341,7 @@ func TestScrollMarginFollowsTheCursorDown(t *testing.T) {
 		m.order = append(m.order, i)
 	}
 	m.cursor, m.offset = 0, 0
-	for i := 0; i < 30; i++ {
+	for range 30 {
 		m.moveCursor(1)
 	}
 	if m.offset == 0 {

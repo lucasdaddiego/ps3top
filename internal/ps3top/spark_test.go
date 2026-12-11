@@ -15,7 +15,7 @@ func fill(v ...int) *series {
 
 func TestSeriesRingKeepsNewest(t *testing.T) {
 	s := &series{}
-	for i := 0; i < histLen+50; i++ {
+	for i := range histLen + 50 {
 		s.push(i)
 	}
 	got := s.samples()
@@ -78,7 +78,7 @@ func TestSparkBucketsWholeWindow(t *testing.T) {
 	// 80 samples into 8 columns: the first column must reflect the oldest
 	// tenth, not the newest — the point is an hour of context, not 2 minutes
 	var vals []int
-	for i := 0; i < 80; i++ {
+	for i := range 80 {
 		vals = append(vals, 50+i/8) // 50,50…51,51…57
 	}
 	out := []rune(spark(vals, sparkW, tempSpan))

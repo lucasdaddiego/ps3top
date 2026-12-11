@@ -199,7 +199,7 @@ func TestPlacementRow(t *testing.T) {
 // type isn't exported; both are plain []tea.Cmd underneath.
 func cmdsIn(msg tea.Msg) []tea.Cmd {
 	v := reflect.ValueOf(msg)
-	if !v.IsValid() || v.Kind() != reflect.Slice || v.Type().Elem() != reflect.TypeOf(tea.Cmd(nil)) {
+	if !v.IsValid() || v.Kind() != reflect.Slice || v.Type().Elem() != reflect.TypeFor[tea.Cmd]() {
 		return nil
 	}
 	out := make([]tea.Cmd, v.Len())

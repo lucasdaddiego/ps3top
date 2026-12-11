@@ -483,15 +483,15 @@ func TestComparatorHasNoCycles(t *testing.T) {
 	}
 	keys := gameKeys(games)
 	n := len(keys)
-	for i := 0; i < n; i++ {
+	for i := range n {
 		if keys[i].less(keys[i]) {
 			t.Errorf("%d: not irreflexive", i)
 		}
-		for j := 0; j < n; j++ {
+		for j := range n {
 			if keys[i].less(keys[j]) && keys[j].less(keys[i]) {
 				t.Errorf("%q and %q each sort before the other", games[i].Title, games[j].Title)
 			}
-			for k := 0; k < n; k++ {
+			for k := range n {
 				if keys[i].less(keys[j]) && keys[j].less(keys[k]) && !keys[i].less(keys[k]) {
 					t.Errorf("cycle: %q < %q < %q but not %q < %q",
 						games[i].Title, games[j].Title, games[k].Title, games[i].Title, games[k].Title)

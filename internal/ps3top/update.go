@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"maps"
 	"path"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -379,7 +380,7 @@ func (m *model) roomFor() int {
 	if len(sizes) == 0 {
 		return 0
 	}
-	sort.Slice(sizes, func(i, j int) bool { return sizes[i] < sizes[j] })
+	slices.Sort(sizes)
 	median := sizes[len(sizes)/2]
 	return int(m.st.HDDFreeGB * float64(1<<30) / float64(median))
 }
@@ -657,9 +658,7 @@ func (m *model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		if msg.err != nil {
 			return m, nil // sizes are a garnish; a folder that won't list just has none
 		}
-		for p, n := range msg.sizes {
-			m.sizes[p] = n
-		}
+		maps.Copy(m.sizes, msg.sizes)
 		if dup := m.duplicateISOs(); dup != "" && !m.dupFlashed {
 			m.dupFlashed = true
 			m.flash = dup

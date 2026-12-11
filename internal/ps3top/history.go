@@ -37,7 +37,7 @@ import (
 type sessionRec struct {
 	ID      string    `json:"id,omitempty"`
 	Title   string    `json:"title"`
-	Started time.Time `json:"started,omitempty"` // session identity — see recStart
+	Started time.Time `json:"started"` // session identity — see recStart
 	End     time.Time `json:"end"`
 	Secs    int       `json:"secs"`
 	PeakCPU int       `json:"peak_cpu,omitempty"`
