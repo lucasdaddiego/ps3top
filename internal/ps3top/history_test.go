@@ -566,3 +566,40 @@ func TestFlushAfterAPollingGapKeepsTheSessionStart(t *testing.T) {
 		t.Errorf("got %ds over %d sessions, want 4800s over 1", s.Secs, s.Sessions)
 	}
 }
+
+// A step of the Mac's clock (a manual change, a large NTP correction) is not
+// a restart: the counter still covers the time before the last reading. The
+// session stays open and its minutes count once.
+func TestClockStepDoesNotSplitASession(t *testing.T) {
+	for _, step := range []time.Duration{-10 * time.Minute, 10 * time.Minute} {
+		dir := t.TempDir()
+		m := testModel(t, dir, nil)
+		base := time.Now()
+		defer func(f func() time.Time) { timeNow = f }(timeNow)
+		inGame := func(secs int) Status { return Status{InGame: true, GameID: "MOCK1", GameTitle: "Game", PlaySecs: secs} }
+		timeNow = func() time.Time { return base }
+		m.trackSession(inGame(3600))
+		timeNow = func() time.Time { return base.Add(2*time.Second + step) }
+		m.trackSession(inGame(3602))
+		timeNow = func() time.Time { return base.Add(30*time.Minute + step) }
+		m.trackSession(inGame(5400))
+		m.trackSession(Status{InGame: false})
+		if s, _ := m.hist.stat(Game{ID: "MOCK1", Title: "Game"}); s.Sessions != 1 || s.Secs != 5400 {
+			t.Errorf("step %v, running totals: %ds over %d sessions, want 5400s over 1", step, s.Secs, s.Sessions)
+		}
+		if s := mustLoad(t, dir).stats["MOCK1"]; s.Sessions != 1 || s.Secs != 5400 {
+			t.Errorf("step %v: got %ds over %d sessions, want 5400s over 1", step, s.Secs, s.Sessions)
+		}
+	}
+}
+
+// The session is dated on the wall clock. Go's monotonic clock stops while the
+// Mac sleeps, so a reading that kept it would see no time pass across a sleep:
+// the counter would seem to jump, and a restart in the gap would go unseen.
+func TestSessionTimesAreWallClock(t *testing.T) {
+	m := testModel(t, t.TempDir(), nil)
+	m.trackSession(Status{InGame: true, GameID: "MOCK1", GameTitle: "Game", PlaySecs: 3600})
+	if m.sesSeen.IsZero() || m.sesSeen != m.sesSeen.Round(0) {
+		t.Errorf("sesSeen = %v carries a monotonic reading", m.sesSeen)
+	}
+}

@@ -46,12 +46,22 @@ func (m *model) trackSession(st Status) bool {
 	//
 	// A polling gap (the Mac asleep) can hide a restart the counter doesn't: quit
 	// at 1h, start again, read 2h at wake. The start the counter implies
-	// (now - PlaySecs) is what moves, by more than mergeWindow.
-	now := timeNow()
+	// (now - PlaySecs) is what moves: later by more than mergeWindow, and to no
+	// earlier than the last reading, since the new run began after it.
+	//
+	// A start that moves any other way is the Mac's clock stepping, not a
+	// restart: the counter still covers time before the last reading. Closing
+	// the session there wrote one play as two records with different starts,
+	// and its minutes before the step counted twice.
+	//
+	// Round(0) drops Go's monotonic reading, which stops while the Mac sleeps:
+	// with it, Sub saw no time pass across the very gap this is about.
+	now := timeNow().Round(0)
 	moved := false
 	if m.sesOn && !m.sesSeen.IsZero() {
 		was := m.sesSeen.Add(-time.Duration(m.sesSecs) * time.Second)
-		moved = absDur(now.Add(-time.Duration(st.PlaySecs)*time.Second).Sub(was)) > mergeWindow
+		start := now.Add(-time.Duration(st.PlaySecs) * time.Second)
+		moved = start.Sub(was) > mergeWindow && !start.Before(m.sesSeen)
 	}
 	if m.sesOn && (st.PlaySecs < m.sesSecs || moved) {
 		if m.flushSession() {
@@ -99,7 +109,7 @@ func (m *model) flushSession() bool {
 	// asleep) the flush can come hours after the game last ran.
 	seen := m.sesSeen
 	if seen.IsZero() {
-		seen = timeNow()
+		seen = timeNow().Round(0)
 	}
 	rec := sessionRec{
 		ID:      id,
